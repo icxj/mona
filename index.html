@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ميلاد منى</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="وصلتك مفاجأة، افتحيها">
+<meta property="og:title" content="منى">
+<meta property="og:description" content="وصلتك مفاجأة، افتحيها">
+<meta name="theme-color" content="#e6cfb0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Gilda+Display&family=Gulzar&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{color-scheme:light;background:#e6cfb0;color:#2c1a12;font:18px/1.7 Amiri,"Noto Naskh Arabic",serif;overflow:hidden;display:grid;place-items:center}
+#stage{position:relative;overflow:hidden;width:100%;height:100%;container-type:size;background:#dcc3a4;--u:min(1cqw,.5625cqh)}
+@media(min-aspect-ratio:3/4){#stage{width:calc(100vh*9/16);width:calc(100dvh*9/16)}}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.msg,#start div{--u:min(1cqw,.5625cqh);position:absolute;inset:11% 10% calc(var(--u)*92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.msg{visibility:hidden;pointer-events:none}
+.msg p{line-height:1.78;font-size:calc(var(--u)*10.4);white-space:nowrap}
+.msg span{display:inline-block;opacity:0;will-change:transform,opacity}
+.name{font-family:Gulzar,Amiri,serif;font-weight:400;font-size:calc(var(--u)*38);line-height:1.9;padding:0 .12em;color:#a81c33;background:linear-gradient(105deg,#8f1228 18%,#cf2a3c 42%,#dd5a1f 58%,#b01a33 82%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#m0 span{opacity:1}
+#m1 .big{color:#b01a33;font-weight:700}
+#m2 p{font-size:calc(var(--u)*11.6)}
+#m3 p{font-family:"Gilda Display",Amiri,serif;font-size:calc(var(--u)*13.6);line-height:1.2}
+.msg .emo,#m3 .emo{font-size:calc(var(--u)*8);line-height:1.9;letter-spacing:.12em;text-shadow:0 .04em .16em #5c3a20b3}
+#start{position:absolute;inset:0;border:0;width:100%;background:none;color:inherit;font:inherit;cursor:pointer;transition:opacity .6s}
+#start .name{font-size:calc(var(--u)*26);line-height:1.75}
+#start b{font-weight:400;font-size:max(20px,calc(var(--u)*6.4));line-height:1.6}
+#start i{font-style:normal;font-size:max(18px,calc(var(--u)*5.2));line-height:1.5;background:#a81c33;color:#fdf3da;border-radius:99px;padding:.4em 2em .5em;margin-top:calc(var(--u)*4)}
+#start:focus-visible{outline:0}#start:focus-visible i,.ctl:focus-visible{outline:2px solid #a81c33;outline-offset:4px}
+.off{opacity:0;pointer-events:none;visibility:hidden}
+.ctl{position:absolute;width:44px;height:44px;border:0;background:none;color:#2c1a12;opacity:.6;cursor:pointer;padding:13px;inset-block-start:8px;inset-inline-end:8px}
+.ctl svg{display:block;width:18px;height:18px;fill:currentColor}
+#again{inset:auto 0 max(8px,calc(var(--u)*3));margin:auto;width:max-content;opacity:1;padding:4px 20px;font:18px/1.9 Amiri,serif;transition:opacity .8s}
+#again.off{opacity:0}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" role="img" aria-label="باقة بالونات عاجية وبرتقالية وعنابية بشريط داخل قوس أنيق"></canvas>
+  <div class="msg" id="m0"><span class="name">منى</span></div>
+  <div class="msg" id="m1">
+    <p><span>عَسَى</span> <span>عُمرِك</span> <span>مَدِيد</span></p>
+    <p><span>وعَامِك</span> <span>سَعِيد</span></p>
+    <p><span>وفلُوسك</span> <span class="big">كثِييييرة.</span></p>
+  </div>
+  <div class="msg" id="m2"><p><span>يا</span> <span>شَخصِي</span> <span>المُفضّل</span></p><p class="emo"><span>😋</span><span>🤍</span></p></div>
+  <div class="msg" id="m3" dir="ltr" lang="en"><p><span>Happy</span></p><p><span>Early</span></p><p><span>Birthday</span></p><p class="emo"><span>🎉</span><span>🎈</span></p></div>
+  <button id="start" type="button"><div><span class="name">منى</span><b>وصلتك مفاجأة</b><i>افتحيها</i></div></button>
+  <button id="pause" class="ctl off" type="button" aria-label="إيقاف مؤقت"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
+  <button id="again" class="ctl off" type="button">شغّليها مرة ثانية</button>
+  <audio id="music" src="music.mp3" preload="auto"></audio>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), TAU=Math.PI*2;
+const BEAT=60/104, bar=b=>b*4*BEAT;           // same clock as the music: 104 beats a minute
+const END=38;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// When each word appears, in seconds. Each line lands on a phrase of the tune.
+const cues=[
+  {el:$('m1'),out:bar(10)-.75,at:[bar(2),bar(2)+BEAT,bar(2)+2*BEAT, bar(4),bar(4)+2*BEAT, bar(6),bar(6)+2*BEAT]},
+  {el:$('m2'),out:bar(12)-.7,at:[bar(10),bar(10)+BEAT,bar(10)+2*BEAT, bar(11),bar(11)+BEAT]},
+  {el:$('m3'),out:Infinity,at:[bar(12),bar(12)+1.05*BEAT,bar(12)+2.2*BEAT, bar(12)+3.65*BEAT,bar(12)+4.6*BEAT]}
+].map(c=>({...c,words:[...c.el.querySelectorAll('span')]}));
+
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=x=>1-(1-x)**3;
+let seed=5; const rnd=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=seed/2147483647;return b===undefined?r*a:a+r*(b-a)};
+
+const cv=$('c'), g=cv.getContext('2d'); let W=0,H=0,u=1,D=1,sprites={};
+// Satin balloons: [light, body, shade, edge glow]
+const COL={pearl:['#fffdf2','#f7e9c4','#cda769','#fff3d2'],champ:['#ffc27a','#ea7428','#a83a12','#ffa45c'],cocoa:['#ee6474','#bd1f38','#5e0a18','#e0566a']};
+const layer=(w,h,f)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*D);c.height=Math.ceil(h*D);const x=c.getContext('2d');x.scale(D,D);f(x);return{c,w,h}};
+const spr=(s,x,y,w,h=w*s.h/s.w)=>g.drawImage(s.c,x-w/2,y-h/2,w,h);
+
+function shape(x,r){x.beginPath();x.moveTo(0,r*1.2);x.bezierCurveTo(-r*.4,r*1.04,-r,r*.56,-r,-r*.06);x.bezierCurveTo(-r,-r*.68,-r*.56,-r*1.08,0,-r*1.08);x.bezierCurveTo(r*.56,-r*1.08,r,-r*.68,r,-r*.06);x.bezierCurveTo(r,r*.56,r*.4,r*1.04,0,r*1.2);x.closePath()}
+function balloon(k){const r=u*15,[a,b,c,e]=COL[k];return layer(r*2.2,r*2.7,x=>{
+  x.translate(r*1.1,r*1.16);
+  x.fillStyle=c;x.beginPath();x.moveTo(0,r*1.17);x.lineTo(-r*.1,r*1.33);x.quadraticCurveTo(0,r*1.28,r*.1,r*1.33);x.closePath();x.fill();
+  shape(x,r);x.save();x.clip();
+  let f=x.createRadialGradient(-r*.4,-r*.5,0,-r*.12,-r*.08,r*1.42);f.addColorStop(0,a);f.addColorStop(.42,b);f.addColorStop(.88,c);f.addColorStop(1,c);x.fillStyle=f;x.fillRect(-r*2,-r*2,r*4,r*4);
+  f=x.createRadialGradient(-r*.22,-r*.2,r*.86,-r*.22,-r*.2,r*1.42);f.addColorStop(0,e+'00');f.addColorStop(1,e+'b0');x.fillStyle=f;x.fillRect(-r*2,-r*2,r*4,r*4);   // light bounced off the wall
+  x.restore();
+  x.save();x.translate(-r*.4,-r*.54);x.rotate(.6);x.scale(.5,1);f=x.createRadialGradient(0,0,0,0,0,r*.44);f.addColorStop(0,'#fffffff0');f.addColorStop(.35,'#ffffff90');f.addColorStop(1,'#ffffff00');x.fillStyle=f;x.beginPath();x.arc(0,0,r*.44,0,TAU);x.fill();x.restore();
+})}
+
+// The room, drawn once: a plaster wall, an arched niche lit from the upper left, a floor.
+const niche=()=>{const l=W*.075,r=W-l,top=Math.max(u*9,H*.05),R=(r-l)/2;return{l,r,top,R,floor:H-u*21}};
+function arch(x,n,o=0){x.moveTo(n.l-o,n.floor);x.lineTo(n.l-o,n.top+n.R);x.arc((n.l+n.r)/2,n.top+n.R,n.R+o,Math.PI,0);x.lineTo(n.r+o,n.floor)}
+function room(x){
+  const n=niche();let f=x.createLinearGradient(0,0,W,H);f.addColorStop(0,'#e6cfb0');f.addColorStop(1,'#bf9f7a');x.fillStyle=f;x.fillRect(0,0,W,H);
+  x.save();x.beginPath();arch(x,n);x.closePath();x.clip();
+  f=x.createLinearGradient(n.l,n.top,n.r,n.floor);f.addColorStop(0,'#c9ab87');f.addColorStop(.5,'#e3ccad');f.addColorStop(1,'#eedcc1');x.fillStyle=f;x.fillRect(0,0,W,H);
+  // the opening's edge throws a soft shadow on the back wall
+  x.shadowColor='#5c3a1c80';x.shadowBlur=u*7*D;x.shadowOffsetX=u*3.4*D;x.shadowOffsetY=u*4*D;x.fillStyle='#c2a27c';
+  x.beginPath();x.rect(-W,-H,W*3,H*3);arch(x,n);x.closePath();x.fill('evenodd');
+  x.restore();
+  x.strokeStyle='#fff3df';x.lineWidth=u*.5;x.beginPath();x.moveTo(n.r,n.floor);x.lineTo(n.r,n.top+n.R);x.arc((n.l+n.r)/2,n.top+n.R,n.R,0,-Math.PI*.42,true);x.stroke();
+  x.strokeStyle='#d9621f';x.lineWidth=Math.max(.8,u*.28);x.beginPath();arch(x,n,u*2.2);x.stroke();
+  // floor and a low round plinth
+  f=x.createLinearGradient(0,n.floor,0,H);f.addColorStop(0,'#c6a680');f.addColorStop(1,'#dcc3a0');x.fillStyle=f;x.fillRect(0,n.floor,W,H);
+  x.fillStyle='#a8875f';x.fillRect(0,n.floor,W,Math.max(.6,u*.2));
+  const cx=W/2,y=n.floor+u*8,w=u*25,e=u*3.6,h=u*4.6;
+  x.save();x.translate(cx+u*5,y+h+u*.6);x.scale(1,.17);f=x.createRadialGradient(0,0,w*.6,0,0,w*1.4);f.addColorStop(0,'#5c3a1c80');f.addColorStop(1,'#5c3a1c00');x.fillStyle=f;x.beginPath();x.arc(0,0,w*1.4,0,TAU);x.fill();x.restore();
+  f=x.createLinearGradient(cx-w,0,cx+w,0);f.addColorStop(0,'#f7ead4');f.addColorStop(.45,'#e2caa8');f.addColorStop(1,'#a5835c');x.fillStyle=f;x.beginPath();x.moveTo(cx-w,y);x.lineTo(cx-w,y+h);x.ellipse(cx,y+h,w,e,0,Math.PI,0,true);x.lineTo(cx+w,y);x.closePath();x.fill();
+  f=x.createLinearGradient(cx-w,y-e,cx+w,y+e);f.addColorStop(0,'#fdf4e2');f.addColorStop(1,'#e6d0b0');x.fillStyle=f;x.beginPath();x.ellipse(cx,y,w,e,0,0,TAU);x.fill();
+  x.save();x.translate(cx+u*2,y+u*.5);x.scale(1,.16);f=x.createRadialGradient(0,0,0,0,0,u*17);f.addColorStop(0,'#5c3a1c70');f.addColorStop(1,'#5c3a1c00');x.fillStyle=f;x.beginPath();x.arc(0,0,u*17,0,TAU);x.fill();x.restore();
+}
+function bow(x){                 // satin ribbon that ties the strings
+  x.translate(u*9,u*7);x.scale(u,u);
+  const G=(a,b)=>{const f=x.createLinearGradient(a,-3,b,3);f.addColorStop(0,'#ffb067');f.addColorStop(.5,'#e9702a');f.addColorStop(1,'#a83c10');return f};
+  for(const d of [-1,1]){x.fillStyle=G(0,d*6);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(d*1.4,2,d*2.6,4.2,d*4.4,6);x.lineTo(d*2.3,6.1);x.bezierCurveTo(d*1.4,4.2,d*.4,2,0,0);x.fill();
+    x.fillStyle=G(d*7,0);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(d*3,-4.4,d*7.4,-4.2,d*7,-.6);x.bezierCurveTo(d*6.8,2.2,d*3,1.6,0,0);x.fill();
+    x.fillStyle='#7a260866';x.beginPath();x.moveTo(0,0);x.bezierCurveTo(d*2.6,-2.2,d*5.4,-2.2,d*5.6,-.7);x.bezierCurveTo(d*5,.5,d*2.6,.6,0,0);x.fill()}
+  x.fillStyle=G(-1.3,1.3);x.beginPath();x.ellipse(0,0,1.25,1.5,0,0,TAU);x.fill();
+}
+
+function size(){
+  const r=$('stage').getBoundingClientRect();D=Math.min(devicePixelRatio||1,3);if(D>2&&r.width>420)D=2;
+  W=r.width;H=r.height;u=Math.min(W/100,H*.5625/100);cv.width=Math.round(W*D);cv.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);
+  for(const k in COL)sprites[k]=balloon(k);
+  sprites.room=layer(W,H,room);sprites.bow=layer(u*18,u*14,bow);
+}
+
+// Position from the bow, in stage units; one balloon rises on each beat of the intro.
+const bunch=[[-12.5,-56.5,.92,'champ'],[12.5,-57.5,.93,'cocoa'],[-23,-41,.9,'cocoa'],[23.5,-42,.92,'champ'],[0,-42,1.06,'pearl']];
+const order=[1,2,3,4,0];
+const loose=[[10,.44,8.6,'pearl',0],[91,.36,10.4,'champ',.9],[95,.25,8.2,'cocoa',2.6]];
+// Petal flecks: a few flakes always, a richer fall for the third line and the finale.
+const leaf=['#ea7428','#bd1f38','#5b6a26','#fdf1cf'];
+const flakes=Array.from({length:64},(_,i)=>({x:rnd(2,98),v:rnd(8,13),o:rnd(118),s:rnd(.5,1.15),r:rnd(1.2,3),p:rnd(TAU),c:leaf[rnd(4)|0],i:i/64}));
+const swell=(t,a,b)=>clamp((t-a)/2)*clamp((b-t)/3);
+
+function scene(t){
+  const m=calm?.2:1,n=niche(),bx=W/2,by=n.floor+u*3.4;
+  g.drawImage(sprites.room.c,0,0,W,H);
+  // slow window light across the wall
+  const lx=W*(.16+.1*Math.sin(t*.13*m)),f=g.createLinearGradient(lx,0,lx+W*.62,W*.36);f.addColorStop(0,'#fff4de00');f.addColorStop(.3,'#fff4de58');f.addColorStop(.62,'#fff4de58');f.addColorStop(1,'#fff4de00');g.fillStyle=f;g.fillRect(0,0,W,n.floor);
+  const P=bunch.map(([x,y,s,k],i)=>{const q=t<=0?0:ease(clamp((t-(order[i]+.5)*BEAT)/2.4)),l=.66+.34*q,sp=.72+.28*q;
+    return{x:bx+x*u*sp+Math.sin(t*.7*m+i*1.25)*u*.7,y:by+y*u*l+Math.sin(t*.95*m+i*1.7)*u*.75,s,k,a:x*.0032*sp+Math.sin(t*.7*m+i*1.25)*.018}});
+  g.strokeStyle='#59652a';g.lineWidth=Math.max(.7,u*.2);
+  for(const p of P){const kx=p.x-Math.sin(p.a)*u*20*p.s,ky=p.y+u*19*p.s;g.beginPath();g.moveTo(kx,ky);g.quadraticCurveTo(bx+(kx-bx)*.35,(ky+by)/2,bx,by);g.stroke()}
+  spr(sprites.bow,bx,by+u*.4,u*18);
+  for(const p of P){g.save();g.translate(p.x,p.y);g.rotate(p.a);spr(sprites[p.k],0,u*2.9*p.s,u*33*p.s);g.restore()}
+  if(calm)return;
+  // finale: three balloons are let go
+  const a=t-bar(12);
+  if(a>0)for(const [x,s,v,k,d] of loose){const y=(H+u*20-(a-d)*v*u*1.7),X=x/100*W+Math.sin(a*.6+x)*u*1.6;if(a<d||y<-u*30)continue;
+    g.strokeStyle='#59652a';g.beginPath();g.moveTo(X,y+u*19*s);g.quadraticCurveTo(X+u*1.6,y+u*28*s,X-u*.6,y+u*40*s);g.stroke();spr(sprites[k],X,y+u*2.9*s,u*33*s)}
+  const amount=clamp((t-bar(1))/2)*.2+.5*swell(t,bar(6)+BEAT,bar(9)+2)+.8*swell(t,bar(12),END+400);
+  for(const q of flakes){const k=clamp((amount-q.i)*7);if(!k)continue;const y=(t*q.v+q.o)%118-8,X=q.x+Math.sin(t*.7+q.p)*3,
+      clear=Math.max(clamp((Math.abs(X-50)-37)/5),clamp((9-y)/4),clamp((y-(100-88*u/H*100))/5));if(!clear)continue;   // never behind the words: a fleck reads as a stray vowel mark
+    const fl=Math.cos(t*q.r+q.p),s=q.s*u;
+    g.globalAlpha=k*clear*.9;g.save();g.translate(X/100*W,y/100*H);g.rotate(t*q.r*.3+q.p);g.scale(1,Math.max(.14,Math.abs(fl)));g.fillStyle=q.c;g.beginPath();g.moveTo(-s,-s*.5);g.lineTo(s*.3,-s*.9);g.lineTo(s,s*.2);g.lineTo(-s*.2,s*.8);g.closePath();g.fill();g.restore()}
+  g.globalAlpha=1;
+}
+
+function text(t){
+  const nm=$('m0'),w=ease(clamp((t-.25)/2.1)),o=clamp((t-3.75)/.6);   // the name is written right to left during the intro
+  nm.style.visibility=t>0&&o<1?'visible':'hidden';nm.style.opacity=1-o;nm.firstElementChild.style.clipPath=calm?'':`inset(-20% -10% -20% ${(1-w)*112-10}%)`;
+  for(const c of cues){
+    const off=clamp((t-c.out)/.6),show=t>=c.at[0]&&off<1;
+    c.el.style.visibility=show?'visible':'hidden';if(!show)continue;
+    c.el.style.opacity=1-off;c.el.style.transform=calm?'':`translateY(${-off*1.5}cqh)`;
+    c.words.forEach((w,i)=>{const q=ease(clamp(t-c.at[i]));
+      w.style.opacity=q;w.style.transform=calm?'':`translateY(${(1-q)*.28}em)`});
+  }
+}
+
+// --- playback: the music is the clock; without it, real time takes over ---
+const music=$('music'),btn={start:$('start'),pause:$('pause'),again:$('again')};
+let t=0,idle=0,last=0,mode='wait',held=false;
+const hide=(b,h)=>b.classList.toggle('off',h);
+function draw(){scene(t);text(t)}
+function play(from){t=from;mode='run';held=false;hide(btn.start,true);hide(btn.again,true);hide(btn.pause,false);icon();
+  try{music.currentTime=from}catch{}
+  music.play()?.catch(()=>{})}
+function icon(){btn.pause.setAttribute('aria-label',mode=='run'?'إيقاف مؤقت':'تشغيل');btn.pause.querySelector('path').setAttribute('d',mode=='run'?'M4 2h4v16H4zM12 2h4v16h-4z':'M5 2l12 8-12 8z')}
+function halt(){if(mode!='run')return;mode='pause';music.pause();icon()}
+function go(){if(mode!='pause')return;mode='run';if(t<END-.3)music.play()?.catch(()=>{});icon()}
+btn.start.onclick=()=>play(0);btn.again.onclick=()=>play(0);btn.pause.onclick=()=>mode=='run'?halt():go();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='run'){held=true;halt()}}else if(held){held=false;go()}});
+function tick(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(mode=='run'){t+=dt;
+    if(!music.paused&&!music.ended&&music.currentTime>0){const d=music.currentTime-t;t+=Math.abs(d)>.25?d:d*.08}
+    if(t>=END){hide(btn.again,false);hide(btn.pause,true)}
+    draw()}
+  else if(mode=='wait')draw();
+  requestAnimationFrame(tick)}
+const ro=new ResizeObserver(()=>{size();draw()});
+size();ro.observe($('stage'));
+window.card={seek(s){mode='seek';for(const b of Object.values(btn))hide(b,true);t=s;draw()}};   // used to export the video
+requestAnimationFrame(n=>{last=n;tick(n)});
+}
+</script>
+</body>
+</html>
